@@ -886,18 +886,20 @@ const TOXIC_SERVICES_LIST = [
 ];
 
 const NEXTDNS_API_BASE_URL = "https://api.nextdns.io";
-const NEXTDNS_PROFILE_ID = process.env.NEXTDNS_PROFILE_ID || "aa43db";
-const NEXTDNS_API_KEY = process.env.NEXTDNS_API_KEY || "ed6843befb5ea0081c7bd5d5cc69e922812c0635";
+const NEXTDNS_PROFILE_ID = process.env.NEXTDNS_PROFILE_ID || "";
+const NEXTDNS_API_KEY = process.env.NEXTDNS_API_KEY || "";
 
 async function activateNextDnsRestriction(profileId = NEXTDNS_PROFILE_ID, apiKey = NEXTDNS_API_KEY) {
   if (!profileId || !apiKey) {
     console.warn("[NEXTDNS] Profil ID ou Clé API manquante. Mode simulation.");
     return { success: false, reason: "MISSING_CREDENTIALS" };
   }
-  // 1. Link current public IP to profile for IPv4 resolution
+  // 1. Link current public IP to profile for IPv4 resolution (only if update token is configured)
   try {
-    const updateToken = process.env.NEXTDNS_UPDATE_TOKEN || "51f470f87d189167";
-    await fetch(`https://link-ip.nextdns.io/${profileId}/${updateToken}`).catch(() => {});
+    const updateToken = process.env.NEXTDNS_UPDATE_TOKEN || "";
+    if (updateToken) {
+      await fetch(`https://link-ip.nextdns.io/${profileId}/${updateToken}`).catch(() => {});
+    }
   } catch (_) {}
 
   let blockedCount = 0;
@@ -7480,7 +7482,7 @@ function renderFullApplication(initialTab = "dashboard") {
           <div>
             <div style="font-size: 11px; font-family: var(--font-mono); color: var(--text-secondary); letter-spacing: 1px;">SENTINELLE RÉSEAU CLOUD (COUPE-FEU AUTOMATIQUE 22H00)</div>
             <div style="font-size: 13px; font-weight: 800; color: var(--text-white);">
-              NextDNS Profil ID : <span style="color: var(--neon-cyan); font-family: var(--font-mono);">${process.env.NEXTDNS_PROFILE_ID || "aa43db"}</span> • Statut : <span style="color: var(--transcendent-green); font-weight: bold;">SURVEILLANCE ACTIVE</span>
+              NextDNS Profil ID : <span style="color: var(--neon-cyan); font-family: var(--font-mono);">${NEXTDNS_PROFILE_ID || "NON CONFIGURÉ"}</span> • Statut : <span style="color: var(--transcendent-green); font-weight: bold;">SURVEILLANCE ACTIVE</span>
             </div>
           </div>
         </div>
@@ -13092,8 +13094,8 @@ const server = http.createServer(async (req, res) => {
         curfewActiveNow: isCurfew,
         parisCurrentTime: parisTimeStr,
         blockedDomains: SYSTEM_STATE.penalty.blockedDomains,
-        nextDnsConfigured: true,
-        nextDnsProfileId: NEXTDNS_PROFILE_ID,
+        nextDnsConfigured: Boolean(NEXTDNS_PROFILE_ID && NEXTDNS_API_KEY),
+        nextDnsProfileId: NEXTDNS_PROFILE_ID || null,
         redemptionOptionA: SYSTEM_STATE.penalty.redemptionOptionA,
         redemptionOptionB: SYSTEM_STATE.penalty.redemptionOptionB,
       }),

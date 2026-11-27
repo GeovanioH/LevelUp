@@ -20,8 +20,12 @@ echo [2/4] Configuration du DNS Wi-Fi vers la Sentinelle NextDNS (45.90.28.184, 
 powershell -NoProfile -Command "Set-DnsClientServerAddress -InterfaceAlias 'Wi-Fi' -ServerAddresses ('45.90.28.184', '45.90.30.184') -ErrorAction SilentlyContinue"
 echo   -> [SUCCES] DNS Wi-Fi relie a NextDNS.
 
-echo [3/4] Liaison de l'adresse IP publique au profil NextDNS aa43db...
-powershell -NoProfile -Command "$res = Invoke-RestMethod -Uri 'https://link-ip.nextdns.io/aa43db/51f470f87d189167'; Write-Host '  -> [SUCCES] IP publique liee a NextDNS :' $res"
+echo [3/4] Liaison de l'adresse IP publique au profil NextDNS...
+if not "%NEXTDNS_PROFILE_ID%"=="" if not "%NEXTDNS_UPDATE_TOKEN%"=="" (
+    powershell -NoProfile -Command "$res = Invoke-RestMethod -Uri ('https://link-ip.nextdns.io/' + $env:NEXTDNS_PROFILE_ID + '/' + $env:NEXTDNS_UPDATE_TOKEN); Write-Host '  -> [SUCCES] IP publique liee a NextDNS :' $res"
+) else (
+    echo   -> [IGNORE] NEXTDNS_PROFILE_ID ou NEXTDNS_UPDATE_TOKEN non defini dans l'environnement.
+)
 
 echo [4/4] Purge du cache DNS local (ipconfig /flushdns)...
 ipconfig /flushdns >nul

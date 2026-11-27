@@ -25,11 +25,11 @@ services:
       - key: INTRO_IMAGE_URL
         sync: false
       - key: APP_MASTER_ENCRYPTION_KEY
-        value: f7cd6ca7b0417c6e10037f32215c7fba0a105f42299ec1de6f64239601b678e9
+        sync: false
       - key: APP_ENCRYPTION_KEY
-        value: f7cd6ca7b0417c6e10037f32215c7fba0a105f42299ec1de6f64239601b678e9
+        sync: false
       - key: JWT_SECRET
-        value: super_secret_jwt_key_levelup_2026_monarch_ultra_secure
+        sync: false
       - key: MASTER_USERNAME
         value: Chasseur
       - key: MASTER_USER_ID
